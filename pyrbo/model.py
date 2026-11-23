@@ -285,7 +285,7 @@ class Variant:
 
 class Decorated:
 
-    pyxbld = '''from distutils.extension import Extension
+    pyxbld = '''from setuptools import Extension
 import numpy as np
 
 def make_ext(name, source):
