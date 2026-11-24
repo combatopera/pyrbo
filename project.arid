@@ -30,6 +30,7 @@ requires += foyndation>=12
 tagline = Python JIT compiler for near-native performance of low-level arithmetic
 test requires +=
     Cython==$(cython_build_version)
+    setuptools
     $(numpy lower_bound)
 years +=
     2015
