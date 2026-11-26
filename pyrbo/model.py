@@ -292,6 +292,7 @@ def make_ext(name, source):
     return Extension(name, [source], include_dirs = [np.get_include()])
 '''
     header = '''# cython: language_level=3
+# cython: freethreading_compatible = True
 
 cimport numpy as np
 import cython
