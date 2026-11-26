@@ -4,17 +4,13 @@ Version: 24.dev0
 Summary: Python JIT compiler for near-native performance of low-level arithmetic
 Home-page: https://github.com/combatopera/pyrbo
 Author: Andrzej Cichocki
-Author-email: 3613868+combatopera@users.noreply.github.com
+Author-email: Andrzej Cichocki <3613868+combatopera@users.noreply.github.com>
+Requires-Python: >=3.11
 Description-Content-Type: text/markdown
 License-File: COPYING
 Requires-Dist: foyndation>=12
 Dynamic: author
-Dynamic: author-email
-Dynamic: description
-Dynamic: description-content-type
 Dynamic: home-page
-Dynamic: requires-dist
-Dynamic: summary
 
 # pyrbo
 Python JIT compiler for near-native performance of low-level arithmetic.
