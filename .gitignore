@@ -1,8 +1,8 @@
-*.pyc
-*_turbo/
 /build/
 /dist/
-pyrbo.egg-info/*
-!pyrbo.egg-info/PKG-INFO
-/setup.py
+/*.egg-info/
+__pycache__/
 /pyproject.toml
+/setup.py
+*_turbo/
+/uv.lock
