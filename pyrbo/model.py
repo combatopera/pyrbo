@@ -20,6 +20,7 @@ from .unroll import unroll, unroll_keywords
 from foyndation import innerclass, singleton
 from functools import total_ordering
 from importlib import import_module
+from importlib.util import find_spec
 from itertools import chain, product
 from pathlib import Path
 import inspect, logging, re, sys, threading
@@ -405,18 +406,26 @@ def %(name)s(%(cparams)s):
             (fileparent / f"{self.groupname}.pyx").write_text(text)
             (fileparent / f"{self.groupname}.pyxbld").write_text(self.pyxbld)
 
+        def _needsfiles(self):
+            if self.fqmodulename in sys.modules or not hasattr(self, 'body'):
+                return False
+            # Importing a leftover .pyx would compile it before we can
+            # regenerate it, even inside nocompile. Probe without loading.
+            try:
+                spec = find_spec(self.fqmodulename)
+            except ModuleNotFoundError: # The generated package doesn't exist yet.
+                return True
+            return spec is None or (spec.origin or '').endswith('.pyx')
+
         def load(self):
             __import__('pyrbo.jit')
-            try:
-                # FIXME: This may compile stale source!
-                m = import_module(self.fqmodulename)
-            except ImportError:
+            if self._needsfiles():
                 self._updatefiles()
                 compileenabled = not nocompile.depth()
                 print('Compiling:' if compileenabled else 'Prepared:', self.groupname, file=sys.stderr)
                 if not compileenabled:
                     return Deferred(self.fqmodulename, self.functionname)
-                m = import_module(self.fqmodulename)
+            m = import_module(self.fqmodulename)
             return Complete(getattr(m, self.functionname))
 
     def __repr__(self):

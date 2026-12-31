@@ -17,8 +17,13 @@
 
 from .leaf import turbo, T
 from .model import Deferred, nocompile
+from importlib import import_module
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest import TestCase
+from unittest.mock import patch
 import numpy as np
+import sys
 
 def pysum(n, x, y, out):
     for i in range(n):
@@ -75,6 +80,26 @@ class TestTurbo(TestCase):
             self.assertEqual([0, -1, -2, -3, -4], list(out))
 
 class TestDeferred(TestCase):
+
+    def test_refresh_stale_pyx(self):
+        with TemporaryDirectory() as root, patch.object(sys, 'path', [root, *sys.path]), patch.dict(sys.modules):
+            package = Path(root) / 'pyrbo_stale_turbo'
+            package.mkdir()
+            (package / '__init__.py').touch()
+            pyx = package / 'transform.pyx'
+            pyx.write_text('def transform(value):\n    return value - 99\n')
+            (Path(root) / 'pyrbo_stale.py').write_text('''from pyrbo.leaf import turbo
+import numpy as np
+
+@turbo(value = np.int32)
+def transform(value):
+    return value + 42
+''')
+            with nocompile:
+                transform = import_module('pyrbo_stale').transform
+            self.assertIsInstance(transform, Deferred)
+            self.assertNotIn('pyrbo_stale_turbo.transform', sys.modules)
+            self.assertIn('return value + 42', pyx.read_text())
 
     def test_cache(self):
         d = Deferred(__name__, type(self).__name__)
